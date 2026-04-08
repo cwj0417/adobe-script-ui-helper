@@ -1,0 +1,378 @@
+<template>
+  <tabbedpanel margins="0">
+    <tab text="弹性表达式">
+      <panel text="参数设置" margins="0">
+        <group>
+          <statictext>振幅</statictext>
+          <input id="amplitude" value="30" /> 
+          <statictext>像素/度 (控制弹性效果的强度)</statictext>
+        </group>
+        <group>
+          <statictext>频率</statictext>
+          <input id="frequency" value="2" /> 
+          <statictext>Hz (控制弹性振动的速度)</statictext>
+        </group>
+        <group>
+          <statictext>阻尼</statictext>
+          <input id="damping" value="0.1" /> 
+          <statictext>衰减 (控制弹性效果的衰减速度)</statictext>
+        </group>
+        <group>
+          <statictext>偏移</statictext>
+          <input id="offset" value="0" /> 
+          <statictext>基准值 (控制弹性效果的基准值)</statictext>
+        </group>
+        <group>
+          <statictext>相位</statictext>
+          <input id="phase" value="0" /> 
+          <statictext>弧度 (控制弹性效果的起始位置)</statictext>
+        </group>
+        <button id="applyButton" onClick="applyExpression">应用弹性表达式</button>
+        <button id="undoButton" onClick="undoExpression">撤销上次应用的表达式</button>
+        <statictext id="resultText"></statictext>
+      </panel>
+    </tab>
+    <tab text="从ai导入文件">
+      <panel text="AI文件导入设置" margins="0">
+        <group>
+          <statictext>选择AI文件</statictext>
+          <button id="browseButton" onClick="browseAIFile">浏览...</button>
+          <statictext id="selectedFileText">未选择文件</statictext>
+        </group>
+        <group>
+          <statictext>导入方式</statictext>
+          <dropdown id="importType" items="合成-可编辑图层,素材-合并图层,素材-保留图层" />
+        </group>
+        <group>
+          <statictext>图层管理</statictext>
+          <checkbox id="importAsComposition" checked="true">导入为合成</checkbox>
+        </group>
+        <group>
+          <statictext>素材设置</statictext>
+          <checkbox id="createComposition" checked="true">创建合成</checkbox>
+        </group>
+        <button id="importButton" onClick="importAIFile">导入AI文件</button>
+        <statictext id="importResultText"></statictext>
+      </panel>
+    </tab>
+    <tab text="其他表达式">
+      <panel text="常用表达式" margins="0">
+        <group>
+          <statictext>循环表达式</statictext>
+        </group>
+        <group>
+          <button id="loopInButton" onClick="applyExpressionToProperty('loopIn')">Loop In</button>
+          <button id="loopOutButton" onClick="applyExpressionToProperty('loopOut')">Loop Out</button>
+          <button id="loopInOutButton" onClick="applyExpressionToProperty('loopInOut')">Loop In/Out</button>
+        </group>
+        <group>
+          <statictext>抖动表达式</statictext>
+        </group>
+        <group>
+          <button id="wiggleButton" onClick="applyExpressionToProperty('wiggle')">Wiggle</button>
+          <button id="randomButton" onClick="applyExpressionToProperty('random')">Random</button>
+        </group>
+        <group>
+          <statictext>时间表达式</statictext>
+        </group>
+        <group>
+          <button id="timeButton" onClick="applyExpressionToProperty('time')">Time</button>
+          <button id="timeRemapButton" onClick="applyExpressionToProperty('timeRemap')">Time Remap</button>
+        </group>
+        <group>
+          <statictext>缓动表达式</statictext>
+        </group>
+        <group>
+          <button id="easeButton" onClick="applyExpressionToProperty('ease')">Ease</button>
+          <button id="easeInOutButton" onClick="applyExpressionToProperty('easeInOut')">Ease In/Out</button>
+        </group>
+        <statictext id="expressionResultText"></statictext>
+      </panel>
+    </tab>
+  </tabbedpanel>
+</template>
+
+<script>
+  // 存储上次应用的表达式信息
+  var lastExpressionInfo = null;
+  
+  // 存储选择的AI文件路径
+  var selectedAIFilePath = null;
+
+  // property-表达式的mapping
+  var propertyMapping = {
+    "Position": function (params) {
+      var amp = params.amp;
+      var freq = params.freq;
+      var damp = params.damp;
+      var offsetVal = params.offsetVal;
+      var phaseVal = params.phaseVal;
+      var expression = offsetVal + " + " + amp + " * Math.sin(time * " + freq + " * 2 * Math.PI + " + phaseVal + ") * Math.exp(-" + damp + " * time)";
+      return "[" + expression + ", " + offsetVal + "]";
+    },
+    "Scale": function (params) {
+      var amp = params.amp;
+      var freq = params.freq;
+      var damp = params.damp;
+      var offsetVal = params.offsetVal;
+      var phaseVal = params.phaseVal;
+      var expression = offsetVal + " + " + amp + " * Math.sin(time * " + freq + " * 2 * Math.PI + " + phaseVal + ") * Math.exp(-" + damp + " * time)";
+      return "[" + expression + ", " + expression + "]";
+    },
+    "Rotation": function (params) {
+      var amp = params.amp;
+      var freq = params.freq;
+      var damp = params.damp;
+      var offsetVal = params.offsetVal;
+      var phaseVal = params.phaseVal;
+      return offsetVal + " + " + amp + " * Math.sin(time * " + freq + " * 2 * Math.PI + " + phaseVal + ") * Math.exp(-" + damp + " * time)";
+    },
+    "Opacity": function (params) {
+      var amp = params.amp;
+      var freq = params.freq;
+      var damp = params.damp;
+      var offsetVal = params.offsetVal;
+      var phaseVal = params.phaseVal;
+      return offsetVal + " + " + amp + " * Math.sin(time * " + freq + " * 2 * Math.PI + " + phaseVal + ") * Math.exp(-" + damp + " * time)";
+    }
+  };
+
+  function applyExpression() {
+    // 获取参数值
+    var amp = amplitude.text;
+    var freq = frequency.text;
+    var damp = damping.text;
+    var offsetVal = offset.text;
+    var phaseVal = phase.text;
+
+    // 应用表达式
+    try {
+      var comp = app.project.activeItem;
+      if (comp && comp instanceof CompItem) {
+        var layer = comp.selectedLayers[0];
+        if (layer) {
+          // 尝试获取选中的属性
+          var selectedProperties = layer.selectedProperties;
+          if (selectedProperties && selectedProperties.length > 0) {
+            // 如果有选中的属性，直接使用
+            var property = selectedProperties[0];
+            var propertyName = property.name;
+
+            // 检查属性是否在mapping中
+            if (propertyMapping[propertyName]) {
+              // 保存当前表达式，用于撤销
+              lastExpressionInfo = {
+                property: property,
+                originalExpression: property.expression
+              };
+
+              // 构建表达式
+              var expression = propertyMapping[propertyName]({
+                amp: amp,
+                freq: freq,
+                damp: damp,
+                offsetVal: offsetVal,
+                phaseVal: phaseVal
+              });
+
+              property.expression = expression;
+              resultText.text = "表达式已成功应用到" + propertyName + "属性";
+            } else {
+              // 属性不在mapping中，弹窗提示
+              alert("该属性不支持弹性表达式");
+              resultText.text = "错误：该属性不支持弹性表达式";
+            }
+          } else {
+            // 没有选中的属性
+            alert("请选择一个属性");
+            resultText.text = "错误：请选择一个属性";
+          }
+        } else {
+          // 没有选中的图层
+          alert("请选择一个图层");
+          resultText.text = "错误：请选择一个图层";
+        }
+      } else {
+        // 没有打开合成
+        alert("请打开一个合成");
+        resultText.text = "错误：请打开一个合成";
+      }
+    } catch (e) {
+      // 捕获错误
+      alert("错误：" + e.message);
+      resultText.text = "错误：" + e.message;
+    }
+  }
+
+  function undoExpression() {
+    try {
+      if (lastExpressionInfo) {
+        var property = lastExpressionInfo.property;
+        property.expression = lastExpressionInfo.originalExpression;
+        resultText.text = "已撤销上次应用的表达式";
+        lastExpressionInfo = null;
+      } else {
+        alert("没有可撤销的表达式");
+        resultText.text = "错误：没有可撤销的表达式";
+      }
+    } catch (e) {
+      // 捕获错误
+      alert("错误：" + e.message);
+      resultText.text = "错误：" + e.message;
+    }
+  }
+  
+  // 浏览AI文件
+  function browseAIFile() {
+    try {
+      var file = File.openDialog("选择AI文件", "*.ai", false);
+      if (file) {
+        selectedAIFilePath = file.fsName;
+        selectedFileText.text = file.name;
+        importResultText.text = "";
+      }
+    } catch (e) {
+      alert("错误：" + e.message);
+      importResultText.text = "错误：" + e.message;
+    }
+  }
+  
+  // 导入AI文件
+  function importAIFile() {
+    try {
+      if (!selectedAIFilePath) {
+        alert("请先选择AI文件");
+        importResultText.text = "错误：请先选择AI文件";
+        return;
+      }
+      
+      var comp = app.project.activeItem;
+      if (!comp || !(comp instanceof CompItem)) {
+        alert("请打开一个合成");
+        importResultText.text = "错误：请打开一个合成";
+        return;
+      }
+      
+      var importOptions = new ImportOptions(File(selectedAIFilePath));
+      
+      // 设置导入方式
+      var importTypeValue = importType.selection.index;
+      if (importTypeValue === 0) {
+        importOptions.importAs = ImportAsType.COMP;
+      } else if (importTypeValue === 1) {
+        importOptions.importAs = ImportAsType.FOOTAGE;
+        importOptions.sequence = false;
+      } else if (importTypeValue === 2) {
+        importOptions.importAs = ImportAsType.FOOTAGE;
+        importOptions.sequence = true;
+      }
+      
+      // 导入文件
+      var importedItem = app.project.importFile(importOptions);
+      
+      if (importedItem) {
+        var message = "成功导入AI文件：" + importedItem.name;
+        
+        // 根据设置创建合成
+        if (createComposition.value && importedItem instanceof CompItem) {
+          message += " (已创建合成)";
+        }
+        
+        // 将导入的项目添加到当前合成
+        if (importAsComposition.value) {
+          var layer = comp.layers.add(importedItem);
+          message += "，已添加到当前合成";
+        }
+        
+        importResultText.text = message;
+      } else {
+        alert("导入失败");
+        importResultText.text = "错误：导入失败";
+      }
+    } catch (e) {
+      alert("错误：" + e.message);
+      importResultText.text = "错误：" + e.message;
+    }
+  }
+  
+  // 应用常用表达式到选中属性
+  function applyExpressionToProperty(expressionType) {
+    return function() {
+      try {
+        var comp = app.project.activeItem;
+        if (!comp || !(comp instanceof CompItem)) {
+          alert("请打开一个合成");
+          if (expressionResultText) {
+            expressionResultText.text = "错误：请打开一个合成";
+          }
+          return;
+        }
+        
+        var layer = comp.selectedLayers[0];
+        if (!layer) {
+          alert("请选择一个图层");
+          if (expressionResultText) {
+            expressionResultText.text = "错误：请选择一个图层";
+          }
+          return;
+        }
+        
+        var selectedProperties = layer.selectedProperties;
+        if (!selectedProperties || selectedProperties.length === 0) {
+          alert("请选择一个属性");
+          if (expressionResultText) {
+            expressionResultText.text = "错误：请选择一个属性";
+          }
+          return;
+        }
+        
+        var property = selectedProperties[0];
+        var expression = "";
+        
+        // 表达式映射
+        var expressionMap = {
+          loopIn: "loopIn('cycle')",
+          loopOut: "loopOut('cycle')",
+          loopInOut: "loopInOut('cycle')",
+          wiggle: "wiggle(5, 10)",
+          random: "random()",
+          time: "time",
+          timeRemap: "time",
+          ease: "ease(time, 0, 1, 0, 100)",
+          easeInOut: "easeInOut(time, 0, 1, 0, 100)"
+        };
+        
+        if (expressionMap[expressionType]) {
+          expression = expressionMap[expressionType];
+        } else {
+          alert("未知的表达式类型");
+          if (expressionResultText) {
+            expressionResultText.text = "错误：未知的表达式类型";
+          }
+          return;
+        }
+        
+        // 对于二维属性，需要特殊处理
+        if (property.propertyValueType === PropertyValueType.TWO_D) {
+          if (expressionType === "wiggle") {
+            expression = "wiggle(5, [10, 10])";
+          } else if (expressionType !== "random") {
+            expression = "[" + expression + ", " + expression + "]";
+          }
+        }
+        
+        // 应用表达式
+        property.expression = expression;
+        if (expressionResultText) {
+          expressionResultText.text = "已应用" + expressionType + "表达式到" + property.name;
+        }
+      } catch (e) {
+        alert("错误：" + e.message);
+        if (expressionResultText) {
+          expressionResultText.text = "错误：" + e.message;
+        }
+      }
+    };
+  }
+  
+</script>

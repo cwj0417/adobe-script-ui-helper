@@ -1,0 +1,10 @@
+{
+  "name": "@adobe-scriptui/html-to-jsx",
+  "version": "1.0.0",
+  "description": "Convert HTML markup to Adobe ScriptUI JSX code",
+  "main": "index.js",
+  "scripts": {
+    "build": "node index.js"
+  },
+  "dependencies": {}
+}

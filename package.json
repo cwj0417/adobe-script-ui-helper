@@ -1,0 +1,14 @@
+{
+  "name": "adobe-scriptui-monorepo",
+  "version": "1.0.0",
+  "description": "Monorepo for Adobe ScriptUI tools",
+  "private": true,
+  "workspaces": [
+    "packages/*"
+  ],
+  "scripts": {
+    "build": "npm run build --workspace=@adobe-scriptui/ae-helper",
+    "dev": "npm run dev --workspace=@adobe-scriptui/ae-helper",
+    "start": "npm run start --workspace=@adobe-scriptui/ae-helper"
+  }
+}

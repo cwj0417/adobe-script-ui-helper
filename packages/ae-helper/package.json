@@ -1,0 +1,15 @@
+{
+  "name": "@adobe-scriptui/ae-helper",
+  "version": "1.0.0",
+  "description": "After Effects helper tools",
+  "main": "index.js",
+  "scripts": {
+    "start": "echo 'AE Helper started'",
+    "build": "node build.js",
+    "dev": "node dev.js"
+  },
+  "dependencies": {
+    "@adobe-scriptui/html-to-jsx": "^1.0.0",
+    "@adobe-scriptui/watcher": "^1.0.0"
+  }
+}

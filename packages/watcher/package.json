@@ -1,0 +1,12 @@
+{
+  "name": "@adobe-scriptui/watcher",
+  "version": "1.0.0",
+  "description": "Watch HTML files for changes and automatically convert to JSX",
+  "main": "index.js",
+  "scripts": {
+    "dev": "node index.js"
+  },
+  "dependencies": {
+    "chokidar": "^3.5.3"
+  }
+}
