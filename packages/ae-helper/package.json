@@ -8,6 +8,19 @@
     "build": "node build.js",
     "dev": "node dev.js"
   },
+  "keywords": [
+    "adobe",
+    "after-effects",
+    "scriptui",
+    "helper",
+    "expressions"
+  ],
+  "author": "",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/cwj0417/adobe-script-ui-helper.git"
+  },
   "dependencies": {
     "@adobe-scriptui/html-to-jsx": "^1.0.0",
     "@adobe-scriptui/watcher": "^1.0.0"

@@ -6,5 +6,18 @@
   "scripts": {
     "build": "node index.js"
   },
+  "keywords": [
+    "adobe",
+    "scriptui",
+    "jsx",
+    "html",
+    "converter"
+  ],
+  "author": "",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/cwj0417/adobe-script-ui-helper.git"
+  },
   "dependencies": {}
 }

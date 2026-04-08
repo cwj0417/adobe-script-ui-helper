@@ -6,6 +6,19 @@
   "scripts": {
     "dev": "node index.js"
   },
+  "keywords": [
+    "adobe",
+    "scriptui",
+    "watcher",
+    "file-watcher",
+    "jsx"
+  ],
+  "author": "",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/cwj0417/adobe-script-ui-helper.git"
+  },
   "dependencies": {
     "chokidar": "^3.5.3"
   }
