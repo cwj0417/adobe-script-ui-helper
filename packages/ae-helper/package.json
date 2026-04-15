@@ -1,5 +1,5 @@
 {
-  "name": "@adobe-scriptui/ae-helper",
+  "name": "adobe-scriptui-ae-helper",
   "version": "1.0.0",
   "description": "After Effects helper tools",
   "main": "index.js",
@@ -22,7 +22,7 @@
     "url": "https://github.com/cwj0417/adobe-script-ui-helper.git"
   },
   "dependencies": {
-    "@adobe-scriptui/html-to-jsx": "^1.0.0",
-    "@adobe-scriptui/watcher": "^1.0.0"
+    "adobe-scriptui-html-to-jsx": "^1.0.0",
+    "adobe-scriptui-watcher": "^1.0.0"
   }
 }

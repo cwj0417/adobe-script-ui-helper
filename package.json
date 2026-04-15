@@ -7,8 +7,8 @@
     "packages/*"
   ],
   "scripts": {
-    "build": "npm run build --workspace=@adobe-scriptui/ae-helper",
-    "dev": "npm run dev --workspace=@adobe-scriptui/ae-helper",
-    "start": "npm run start --workspace=@adobe-scriptui/ae-helper"
+    "build": "npm run build --workspace=adobe-scriptui-ae-helper",
+    "dev": "npm run dev --workspace=adobe-scriptui-ae-helper",
+    "start": "npm run start --workspace=adobe-scriptui-ae-helper"
   }
 }

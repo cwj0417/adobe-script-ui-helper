@@ -1,4 +1,4 @@
-const { parseMarkupToScriptUI } = require('@adobe-scriptui/html-to-jsx');
+const { parseMarkupToScriptUI } = require('adobe-scriptui-html-to-jsx');
 const fs = require('fs');
 const path = require('path');
 

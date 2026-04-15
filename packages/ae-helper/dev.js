@@ -1,4 +1,4 @@
-const { watchFiles } = require('@adobe-scriptui/watcher');
+const { watchFiles } = require('adobe-scriptui-watcher');
 const path = require('path');
 
 // 启动开发模式

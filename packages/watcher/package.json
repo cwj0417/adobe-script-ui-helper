@@ -1,5 +1,5 @@
 {
-  "name": "@adobe-scriptui/watcher",
+  "name": "adobe-scriptui-watcher",
   "version": "1.0.0",
   "description": "Watch HTML files for changes and automatically convert to JSX",
   "main": "index.js",
